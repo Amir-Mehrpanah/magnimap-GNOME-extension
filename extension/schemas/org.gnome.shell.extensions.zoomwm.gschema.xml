@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.zoomwm" path="/org/gnome/shell/extensions/zoomwm/">
+    <key name="sensitivity" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.3</default>
+      <summary>Pointer dead-zone sensitivity</summary>
+      <description>Lower values give a bigger dead zone (the view pans less eagerly as the mouse moves within it); 1.0 collapses the dead zone to a point (the view follows the pointer exactly).</description>
+    </key>
+    <key name="zoom-in" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;equal']</default>
+      <summary>Zoom in</summary>
+    </key>
+    <key name="zoom-out" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;minus']</default>
+      <summary>Zoom out</summary>
+    </key>
+    <key name="zoom-preset-1" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;1']</default>
+      <summary>Zoom preset 1</summary>
+    </key>
+    <key name="zoom-preset-2" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;2']</default>
+      <summary>Zoom preset 2</summary>
+    </key>
+    <key name="zoom-preset-3" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;3']</default>
+      <summary>Zoom preset 3</summary>
+    </key>
+    <key name="zoom-preset-4" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;4']</default>
+      <summary>Zoom preset 4</summary>
+    </key>
+    <key name="zoom-preset-5" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;5']</default>
+      <summary>Zoom preset 5</summary>
+    </key>
+    <key name="toggle-minimap" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;m']</default>
+      <summary>Toggle minimap</summary>
+    </key>
+    <key name="snap-minimap-top-left" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;h']</default>
+      <summary>Snap minimap to the top-left corner</summary>
+    </key>
+    <key name="snap-minimap-bottom-left" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;j']</default>
+      <summary>Snap minimap to the bottom-left corner</summary>
+    </key>
+    <key name="snap-minimap-top-right" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;k']</default>
+      <summary>Snap minimap to the top-right corner</summary>
+    </key>
+    <key name="snap-minimap-bottom-right" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;l']</default>
+      <summary>Snap minimap to the bottom-right corner</summary>
+    </key>
+    <key name="minimap-smaller" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;bracketleft']</default>
+      <summary>Shrink the minimap</summary>
+    </key>
+    <key name="minimap-bigger" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;bracketright']</default>
+      <summary>Enlarge the minimap</summary>
+    </key>
+    <key name="toggle-extend" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;e']</default>
+      <summary>Toggle the extended (beyond-screen-edge) domain</summary>
+    </key>
+    <key name="look-up" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;w']</default>
+      <summary>Look up (hold)</summary>
+    </key>
+    <key name="look-left" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;a']</default>
+      <summary>Look left (hold)</summary>
+    </key>
+    <key name="look-down" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;s']</default>
+      <summary>Look down (hold)</summary>
+    </key>
+    <key name="look-right" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;d']</default>
+      <summary>Look right (hold)</summary>
+    </key>
+    <key name="sensitivity-up" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;period']</default>
+      <summary>Increase dead-zone sensitivity (smaller dead zone)</summary>
+    </key>
+    <key name="sensitivity-down" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;&lt;Alt&gt;comma']</default>
+      <summary>Decrease dead-zone sensitivity (bigger dead zone)</summary>
+    </key>
+  </schema>
+</schemalist>

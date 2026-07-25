@@ -1,0 +1,7 @@
+{
+  "uuid": "zoomwm@amir",
+  "name": "zoomwm",
+  "description": "Magnifier with minimap, dead-zone pan, and extend-domain toggle, driving GNOME's built-in magnifier",
+  "shell-version": ["46"],
+  "settings-schema": "org.gnome.shell.extensions.zoomwm"
+}
