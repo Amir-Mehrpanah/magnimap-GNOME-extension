@@ -1,0 +1,27 @@
+[package]
+name = "zoomwm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zoomcore = { path = "../zoomcore" }
+zoomproto = { path = "../zoomproto" }
+smithay = { version = "=0.7.0", default-features = false, features = [
+    "desktop",
+    "wayland_frontend",
+    "backend_winit",
+    "backend_udev",
+    "backend_drm",
+    "backend_gbm",
+    "backend_libinput",
+    "backend_session_libseat",
+    "backend_egl",
+    "renderer_gl",
+    "renderer_multi",
+] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.1.3"
