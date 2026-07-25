@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=zoomwm Settings
-Comment=Configure keyboard shortcuts and other zoomwm settings
-Exec=zoomwm-settings
-Icon=zoomwm-settings
-Categories=Settings;DesktopSettings;GTK;
-Terminal=false
-StartupNotify=true
