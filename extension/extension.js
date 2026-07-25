@@ -88,6 +88,19 @@ export default class ZoomwmExtension extends Extension {
         // enable()/disable() instead of the native toggle's state.
         Meta.disable_unredirect_for_display(global.display);
         this._cursorTracker = Meta.CursorTracker.get_for_display(global.display);
+        // Main.magnifier._cursorRoot (holding the shared cursor sprite) has no
+        // parent at all until the first ZoomRegion ever activates — whichever
+        // one gets there first takes direct ownership of it (not a clone);
+        // every later region finds it already parented and correctly clones
+        // it instead. If the direct owner (e.g. native zoom's own default
+        // region) later deactivates, its _destroyActors() unparents
+        // _cursorRoot from the scene graph entirely, orphaning it — our own
+        // region's cursor actor, a clone of that now-orphaned source, keeps
+        // every property (visible, opacity, size, position) perfectly
+        // correct while painting nothing. Make sure it's never left
+        // unparented, so no one else's deactivation can pull it out from
+        // under us.
+        this._ensureCursorRootParented();
         Main.magnifier._updateMouseSprite();
         this._cursorChangedId = this._cursorTracker.connect(
             'cursor-changed', () => Main.magnifier._updateMouseSprite());
@@ -126,36 +139,17 @@ export default class ZoomwmExtension extends Extension {
         // burying ours. React to all of it without touching native zoom's
         // own state in either direction: just re-run our own logic so it
         // wins over whatever shared state native's transition just changed.
-        this._activeChangedId = Main.magnifier.connect('active-changed', (magnifier, active) => {
-            const dump = tag => {
-                const sprite = Main.magnifier._mouseSprite;
-                const tex = sprite?.content?.texture;
-                const ma = this._mainRegion?._mouseActor;
-                log(`zoomwm[${tag}]: active=${active} pointer_visible=${this._cursorTracker.get_pointer_visible()} ` +
-                    `sprite.visible=${sprite?.visible} sprite.opacity=${sprite?.opacity} sprite.w=${sprite?.width} sprite.h=${sprite?.height} ` +
-                    `tex=${tex} tex.w=${tex?.get_width?.()} tex.h=${tex?.get_height?.()} ` +
-                    `mainRegion.isActive=${this._mainRegion?.isActive()} ` +
-                    `mouseActor.visible=${ma?.visible} mouseActor.opacity=${ma?.opacity} mouseActor.w=${ma?.width} mouseActor.h=${ma?.height} mouseActor.x=${ma?.x} mouseActor.y=${ma?.y}`);
-            };
-
-            dump('before');
+        this._activeChangedId = Main.magnifier.connect('active-changed', () => {
+            this._ensureCursorRootParented();
             Meta.disable_unredirect_for_display(global.display);
             Main.magnifier.showSystemCursor();
             Main.magnifier._updateMouseSprite();
-            dump('after-sprite-update');
             this._updateCursorTracking();
-            dump('after-cursor-tracking');
             if (this._mainRegion?._magView)
                 global.stage.set_child_above_sibling(this._mainRegion._magView, null);
             if (this._minimapRegion?._magView)
                 global.stage.set_child_above_sibling(this._minimapRegion._magView, null);
             this._raiseOverlays();
-            dump('after-raise');
-
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
-                dump('500ms-later');
-                return GLib.SOURCE_REMOVE;
-            });
         });
 
         this._settings = this.getSettings();
@@ -217,6 +211,19 @@ export default class ZoomwmExtension extends Extension {
         });
 
         this._applyState();
+    }
+
+    // See enable()'s comment: whichever ZoomRegion activates first takes
+    // direct (non-clone) ownership of Main.magnifier._cursorRoot; if that
+    // region later deactivates, it unparents _cursorRoot entirely, orphaning
+    // the source our own region's cursor actor clones from. Once it has any
+    // parent, every future _createActors() call — ours or native's — clones
+    // it instead of re-claiming direct ownership, so this only ever needs to
+    // act once, but is safe to call repeatedly.
+    _ensureCursorRootParented() {
+        const cursorRoot = Main.magnifier._cursorRoot;
+        if (cursorRoot && !cursorRoot.get_parent())
+            global.stage.add_child(cursorRoot);
     }
 
     _createDeadZoneBox() {
