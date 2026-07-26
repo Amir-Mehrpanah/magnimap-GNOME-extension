@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.zoomwm" path="/org/gnome/shell/extensions/zoomwm/">
+  <schema id="org.gnome.shell.extensions.magnimap" path="/org/gnome/shell/extensions/magnimap/">
     <key name="sensitivity" type="d">
       <range min="0.0" max="1.0"/>
       <default>0.3</default>
