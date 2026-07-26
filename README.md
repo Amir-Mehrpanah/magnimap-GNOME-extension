@@ -32,13 +32,26 @@ infrastructure directly and fully coexists with the native Accessibility Zoom fe
 
 ## Installation
 
-Manual install, until/unless this is published on extensions.gnome.org:
+### From extensions.gnome.org
+
+Once the listing is live, install/update it like any other extension via the
+[GNOME Extensions website](https://extensions.gnome.org) or the Extensions app —
+no manual steps needed.
+
+### Manual / development install
 
 ```sh
-git clone <repo-url>
-ln -s "$(pwd)/magnimap/extension" ~/.local/share/gnome-shell/extensions/magnimap@amir
+git clone https://github.com/Amir-Mehrpanah/magnimap-GNOME-extension.git
+glib-compile-schemas magnimap-GNOME-extension/extension/schemas/
+ln -s "$(pwd)/magnimap-GNOME-extension/extension" ~/.local/share/gnome-shell/extensions/magnimap@amir
 gnome-extensions enable magnimap@amir
 ```
+
+The `glib-compile-schemas` step is required for a symlinked/manual install: unlike
+`gnome-extensions install` (or extensions.gnome.org), a plain symlink doesn't get its
+schema compiled automatically, so `enable()` will fail with a `GLib.FileError` looking
+for `schemas/gschemas.compiled` if this step is skipped. Re-run it whenever
+`org.gnome.shell.extensions.magnimap.gschema.xml` changes.
 
 Then restart GNOME Shell to pick it up: **Alt+F2 → r → Enter** (X11 sessions only —
 this restarts the shell in place, no logout needed).

@@ -28,7 +28,7 @@ const SHORTCUT_ROWS = [
     ['sensitivity-down', 'Decrease dead-zone sensitivity'],
 ];
 
-export default class ZoomwmPreferences extends ExtensionPreferences {
+export default class MagniMapPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         // Only one shortcut row can be capturing input at a time.
@@ -92,7 +92,7 @@ export default class ZoomwmPreferences extends ExtensionPreferences {
             let mask = state & Gtk.accelerator_get_default_mod_mask();
             mask &= ~Gdk.ModifierType.LOCK_MASK;
 
-            // Every zoomwm binding uses at least one modifier; reject a bare
+            // Every MagniMap binding uses at least one modifier; reject a bare
             // key press instead of accepting an easily-mistyped shortcut.
             if (mask === 0 || !Gtk.accelerator_valid(keyval, mask))
                 return Gdk.EVENT_STOP;

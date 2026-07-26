@@ -45,7 +45,7 @@ const LOOK_BINDINGS = [
     ['look-right', ZoomState.Dir.Right],
 ];
 
-export default class ZoomwmExtension extends Extension {
+export default class MagniMapExtension extends Extension {
     enable() {
         const monitor = Main.layoutManager.primaryMonitor;
         this._origin = [monitor.x, monitor.y];
@@ -69,7 +69,7 @@ export default class ZoomwmExtension extends Extension {
         // this region in Main.magnifier's shared _zoomRegions array, which is
         // exactly what native Accessibility Zoom's own on/off toggle (and its
         // Alt+Super+8 shortcut) sweeps through via Main.magnifier.setActive().
-        // zoomwm is meant to work fully independently of that toggle in
+        // MagniMap is meant to work fully independently of that toggle in
         // either direction, so it activates its own regions directly instead
         // — see the independent cursor-tracking/unredirect setup below,
         // which replicates the rest of what setActive(true) would have done.
@@ -125,7 +125,7 @@ export default class ZoomwmExtension extends Extension {
         global.stage.add_child(this._deadZoneLabel);
 
         // Native zoom's own toggle still calls Main.magnifier.setActive() on
-        // itself, and that method does several things zoomwm can't avoid
+        // itself, and that method does several things MagniMap can't avoid
         // being affected by even though our regions aren't registered in its
         // _zoomRegions array: it nulls the shared cursor-sprite texture every
         // region's mouse actor clones from, calls showSystemCursor() (which
