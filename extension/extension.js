@@ -102,8 +102,8 @@ export default class MagniMapExtension extends Extension {
         // under us.
         this._ensureCursorRootParented();
         Main.magnifier._updateMouseSprite();
-        this._cursorChangedId = this._cursorTracker.connect(
-            'cursor-changed', () => Main.magnifier._updateMouseSprite());
+        this._cursorTracker.connectObject(
+            'cursor-changed', () => Main.magnifier._updateMouseSprite(), this);
 
         // Overlay actors, added after both ZoomRegions exist so they paint on
         // top. Green = current viewport indicator (always on while minimap
@@ -139,7 +139,7 @@ export default class MagniMapExtension extends Extension {
         // burying ours. React to all of it without touching native zoom's
         // own state in either direction: just re-run our own logic so it
         // wins over whatever shared state native's transition just changed.
-        this._activeChangedId = Main.magnifier.connect('active-changed', () => {
+        Main.magnifier.connectObject('active-changed', () => {
             this._ensureCursorRootParented();
             Meta.disable_unredirect_for_display(global.display);
             Main.magnifier.showSystemCursor();
@@ -150,13 +150,13 @@ export default class MagniMapExtension extends Extension {
             if (this._minimapRegion?._magView)
                 global.stage.set_child_above_sibling(this._minimapRegion._magView, null);
             this._raiseOverlays();
-        });
+        }, this);
 
         this._settings = this.getSettings();
         this._state.sensitivity = this._settings.get_double('sensitivity');
-        this._sensitivityChangedId = this._settings.connect('changed::sensitivity', () => {
+        this._settings.connectObject('changed::sensitivity', () => {
             this._setSensitivity(this._settings.get_double('sensitivity'));
-        });
+        }, this);
 
         this._keybindings = [];
         for (const [key, event] of SIMPLE_BINDINGS) {
@@ -397,33 +397,22 @@ export default class MagniMapExtension extends Extension {
                 Main.wm.removeKeybinding(key);
             this._keybindings = null;
         }
-        if (this._settings && this._sensitivityChangedId) {
-            this._settings.disconnect(this._sensitivityChangedId);
-            this._sensitivityChangedId = null;
-        }
+        this._settings?.disconnectObject(this);
         this._settings = null;
 
-        if (this._cursorTracker && this._cursorChangedId) {
-            this._cursorTracker.disconnect(this._cursorChangedId);
-            this._cursorChangedId = null;
-        }
+        this._cursorTracker?.disconnectObject(this);
         this._cursorTracker = null;
         Meta.enable_unredirect_for_display(global.display);
 
-        if (this._activeChangedId) {
-            Main.magnifier.disconnect(this._activeChangedId);
-            this._activeChangedId = null;
-        }
+        Main.magnifier.disconnectObject(this);
 
-        for (const actor of [
-            this._indicatorActor, this._deadZoneMainActor,
-            this._deadZoneMinimapActor, this._deadZoneLabel,
-        ]) {
-            actor?.destroy();
-        }
+        this._indicatorActor?.destroy();
         this._indicatorActor = null;
+        this._deadZoneMainActor?.destroy();
         this._deadZoneMainActor = null;
+        this._deadZoneMinimapActor?.destroy();
         this._deadZoneMinimapActor = null;
+        this._deadZoneLabel?.destroy();
         this._deadZoneLabel = null;
 
         // Neither region was ever registered via Main.magnifier.addZoomRegion(),
