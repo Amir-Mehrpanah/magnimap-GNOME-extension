@@ -78,7 +78,7 @@ export function defaultConfig() {
         kBounds: [0.2, 1.0],
         lookFrac: 0.5,
         minimapFracBounds: [0.1, 0.3],
-        minimapFracStep: 0.05,
+        minimapFracStep: 0.01,
     };
 }
 
@@ -161,6 +161,11 @@ export function admissible(cfg, st) {
     return {min: [he[0], he[1]], max: [w - he[0], h - he[1]]};
 }
 
+/** The real, un-extended screen rect — always [0,0] to cfg.output. */
+export function screenRect(cfg) {
+    return {min: [0.0, 0.0], max: [...cfg.output]};
+}
+
 /** V(c_d): the viewport around the displayed (look-shifted, clamped) center. */
 export function viewport(cfg, st) {
     const he = halfExtent(cfg, st);
@@ -178,11 +183,12 @@ export function deadZone(cfg, st) {
 // ---- minimap ----
 
 /**
- * Minimap pixel size, aspect-preserving: frac is a fraction of the output's
- * long edge, applied to the domain's long edge.
+ * Minimap pixel size, aspect-preserving: frac is a fraction of the real
+ * screen's long edge, applied to the real screen's long edge — independent
+ * of `extend`, so the minimap's own footprint never changes with it.
  */
 export function minimapSize(cfg, st) {
-    const d = domain(cfg, st);
+    const d = screenRect(cfg);
     const dw = rectWidth(d);
     const dh = rectHeight(d);
     const longEdge = Math.max(cfg.output[0], cfg.output[1]);
@@ -213,10 +219,10 @@ export function minimapDst(cfg, st) {
     }
 }
 
-/** Scale factor from domain space to minimap-texture space. */
+/** Scale factor from real screen space to minimap-texture space. */
 export function mu(cfg, st) {
     const [mw] = minimapSize(cfg, st);
-    return mw / rectWidth(domain(cfg, st));
+    return mw / rectWidth(screenRect(cfg));
 }
 
 /**
@@ -233,20 +239,22 @@ export function minimapVisible(cfg, st) {
 
 /**
  * The green viewport-indicator rect, in absolute output space:
- * `dst.min + mu * (V(c_d) - min(O'))`. null if the minimap isn't visible
- * (see minimapVisible).
+ * `dst.min + mu * (V(c_d) - min(screen))`, clamped to the minimap's own `dst`
+ * box. null if the minimap isn't visible (see minimapVisible). When `extend`
+ * lets the viewport reach past the real screen edge, the unclamped rect would
+ * fall outside the minimap widget — clamp it to `dst` so it always draws
+ * within the minimap's boundaries instead of spilling past them.
  */
 export function indicator(cfg, st) {
     if (!minimapVisible(cfg, st))
         return null;
-    const d = domain(cfg, st);
+    const d = screenRect(cfg);
     const v = viewport(cfg, st);
     const m = mu(cfg, st);
     const dst = minimapDst(cfg, st);
-    return {
-        min: [dst.min[0] + (v.min[0] - d.min[0]) * m, dst.min[1] + (v.min[1] - d.min[1]) * m],
-        max: [dst.min[0] + (v.max[0] - d.min[0]) * m, dst.min[1] + (v.max[1] - d.min[1]) * m],
-    };
+    const min = [dst.min[0] + (v.min[0] - d.min[0]) * m, dst.min[1] + (v.min[1] - d.min[1]) * m];
+    const max = [dst.min[0] + (v.max[0] - d.min[0]) * m, dst.min[1] + (v.max[1] - d.min[1]) * m];
+    return {min: clampPoint(min, dst), max: clampPoint(max, dst)};
 }
 
 /**
@@ -278,7 +286,7 @@ export function plan(cfg, st) {
         dstOut: {min: [0.0, 0.0], max: [...cfg.output]},
     };
     const minimapPass = minimapVisible(cfg, st)
-        ? {src: domain(cfg, st), dstOut: minimapDst(cfg, st)}
+        ? {src: screenRect(cfg), dstOut: minimapDst(cfg, st)}
         : null;
     return {main, minimap: minimapPass, indicator: indicator(cfg, st)};
 }

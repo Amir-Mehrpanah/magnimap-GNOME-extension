@@ -5,8 +5,8 @@
 import {
     Corner, Dir, add, admissible, clampPoint, deadZone, defaultConfig,
     dirUnit, domain, halfExtent, indicator, mapRectThroughPass, minimapDst,
-    minimapVisible, plan, rectArea, rectWidth, rectHeight, releaseAllLooks,
-    statesEqual, step, viewport, defaultState,
+    minimapSize, minimapVisible, mu, plan, rectArea, rectWidth, rectHeight,
+    releaseAllLooks, screenRect, statesEqual, step, viewport, defaultState,
 } from '../extension/state.js';
 
 let passed = 0;
@@ -173,6 +173,36 @@ function stateWith(overrides) {
 
     const zoomedInEnabled = stateWith({k: 0.5, minimap: {enabled: true, snap: Corner.BottomRight, frac: 0.2}});
     assertTrue(minimapVisible(cfg, zoomedInEnabled), 'minimap reappears once zoomed back in, no re-toggle needed');
+
+    // The minimap always crops the real screen 1:1 — extend must not change
+    // its size, scale, or rendered content.
+    const notExtended = stateWith({k: 0.5, extend: false, minimap: {enabled: true, snap: Corner.BottomRight, frac: 0.2}});
+    const extended = stateWith({k: 0.5, extend: true, minimap: {enabled: true, snap: Corner.BottomRight, frac: 0.2}});
+
+    assertArrayClose(minimapSize(cfg, notExtended), minimapSize(cfg, extended),
+        'minimap size unaffected by extend');
+    assertClose(mu(cfg, notExtended), mu(cfg, extended), 'minimap scale factor unaffected by extend');
+
+    const screen = screenRect(cfg);
+    assertArrayClose(plan(cfg, notExtended).minimap.src.min, screen.min, 'minimap src min is real screen, not extended domain (unextended)');
+    assertArrayClose(plan(cfg, notExtended).minimap.src.max, screen.max, 'minimap src max is real screen, not extended domain (unextended)');
+    assertArrayClose(plan(cfg, extended).minimap.src.min, screen.min, 'minimap src min is real screen, not extended domain (extended)');
+    assertArrayClose(plan(cfg, extended).minimap.src.max, screen.max, 'minimap src max is real screen, not extended domain (extended)');
+
+    // With extend on and the center pushed to a screen corner, the viewport
+    // reaches past the real screen edge — the indicator must stay clamped to
+    // the minimap's own dst box rather than drawing outside it.
+    const edgeExtended = stateWith({
+        k: 0.5, extend: true, center: [0.0, 0.0],
+        minimap: {enabled: true, snap: Corner.BottomRight, frac: 0.2},
+    });
+    const edgeDst = minimapDst(cfg, edgeExtended);
+    const edgeIndicator = indicator(cfg, edgeExtended);
+    assertTrue(edgeIndicator !== null, 'indicator present at extended screen edge');
+    assertTrue(
+        edgeIndicator.min[0] >= edgeDst.min[0] - 1e-9 && edgeIndicator.min[1] >= edgeDst.min[1] - 1e-9 &&
+        edgeIndicator.max[0] <= edgeDst.max[0] + 1e-9 && edgeIndicator.max[1] <= edgeDst.max[1] + 1e-9,
+        'indicator stays within minimap dst bounds even when extend pushes the viewport past the screen edge');
 }
 
 // ==== mapRectThroughPass ====

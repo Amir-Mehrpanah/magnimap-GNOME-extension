@@ -4,6 +4,6 @@
   "description": "Magnifier with minimap, dead-zone pan, and extend-domain toggle, driving GNOME's built-in magnifier",
   "shell-version": ["46"],
   "url": "https://github.com/Amir-Mehrpanah/magnimap-GNOME-extension",
-  "version-name": "1.0",
+  "version-name": "1.2",
   "settings-schema": "org.gnome.shell.extensions.magnimap"
 }
